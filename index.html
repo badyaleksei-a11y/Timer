@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Секундомер</title>
+<meta name="claude:search" content="Секундомер для телефона с кнопками «Старт», «Стоп», «Круг» и «Сброс». Крупные цифры на однотонном фоне. В настройках можно задать, на каких сотых долях он остановится.">
+<style>
+/* Секундомер задуман тёмным в обеих темах, как ночной циферблат */
+:root{color-scheme:dark;--bg:#000;--fg:#fff;--grey:#2b2b30;--go:#0c2e17;--gof:#38d66b;--stop:#38100f;--stopf:#ff5147;--line:#2e2e32;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:-apple-system,system-ui,sans-serif;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#time{font-size:min(19vw,104px);font-weight:200;font-variant-numeric:tabular-nums;text-align:center;padding:16vh 0 9vh;white-space:nowrap}
+.row{display:flex;justify-content:space-between;padding:0 20px 16px;border-bottom:1px solid var(--line)}
+button{font:inherit;font-size:18px;border:0;cursor:pointer;touch-action:manipulation;background:var(--grey);color:var(--fg)}
+.round{width:88px;height:88px;border-radius:50%}
+#go{background:var(--go);color:var(--gof)}
+#go.on{background:var(--stop);color:var(--stopf)}
+ol{flex:1;overflow:auto;list-style:none;margin:0;padding:0 20px}
+li{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+#set{position:fixed;left:20px;right:20px;bottom:0;padding:20px 0 calc(20px + env(safe-area-inset-bottom,0px));background:var(--bg);text-align:center}
+#set input{font-size:28px;width:4em;text-align:center;margin:12px;background:var(--grey);color:var(--fg);border:0;border-radius:10px;padding:8px}
+#set button{padding:12px 24px;border-radius:10px}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<div id="time">00:00,00</div>
+<div class="row">
+  <button class="round" id="lap">Круг</button>
+  <button class="round" id="go">Старт</button>
+</div>
+<ol id="laps"></ol>
+<div id="set" hidden>
+  <label>До 5 чисел от 00 до 99 через пробел<br>(пусто = честный режим)<br>
+  <input id="num" maxlength="14" style="width:9em"></label><br>
+  <button id="save">Сохранить</button>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let total=0,start=0,running=false,lapStart=0,count=0,target='',next=0;
+try{target=localStorage.getItem('t')||''}catch(e){}
+const now=()=>total+(running?performance.now()-start:0);
+const p=n=>String(n).padStart(2,'0');
+const fmt=ms=>{const c=Math.floor(ms/10);return p(Math.floor(c/6000))+':'+p(Math.floor(c/100)%60)+','+p(c%100)};
+function draw(){$('time').textContent=fmt(now());if(running)requestAnimationFrame(draw)}
+function ui(){$('go').textContent=running?'Стоп':'Старт';$('go').classList.toggle('on',running);$('lap').textContent=running||!total?'Круг':'Сброс'}
+$('go').onclick=()=>{
+  if(running){
+    total=now();running=false;
+    const list=target.match(/\d+/g);
+    if(list)total=Math.floor(total/1000)*1000+Number(list[next++%list.length])*10;
+  }else{start=performance.now();running=true}
+  ui();draw();
+};
+$('lap').onclick=()=>{
+  if(running){
+    const t=now(),li=document.createElement('li');
+    li.textContent='Круг '+(++count);
+    li.appendChild(document.createElement('span')).textContent=fmt(t-lapStart);
+    $('laps').prepend(li);lapStart=t;
+  }else{total=lapStart=count=0;$('laps').textContent='';ui();draw()}
+};
+/* Секрет: удерживать цифры 1,5 секунды, когда секундомер стоит */
+let hold;
+$('time').onpointerdown=()=>{if(!running)hold=setTimeout(()=>{$('num').value=target;$('set').hidden=false},1500)};
+$('time').onpointerup=$('time').onpointercancel=$('time').onpointerleave=()=>clearTimeout(hold);
+$('save').onclick=()=>{
+  const v=$('num').value.trim();
+  target=(v.match(/\d{1,2}/g)||[]).slice(0,5).map(p).join(' ');next=0;
+  try{localStorage.setItem('t',target)}catch(e){}
+  $('set').hidden=true;
+};
+</script>
+</body>
+</html>
