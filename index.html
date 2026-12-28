@@ -4,12 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
 <title>Секундомер</title>
 <meta name="claude:search" content="Секундомер для телефона с кнопками «Старт», «Стоп», «Круг» и «Сброс». Крупные цифры на однотонном фоне. В настройках можно задать, на каких сотых долях он остановится.">
 <style>
 /* Секундомер задуман тёмным в обеих темах, как ночной циферблат */
 :root{color-scheme:dark;--bg:#000;--fg:#fff;--grey:#2b2b30;--go:#0c2e17;--gof:#38d66b;--stop:#38100f;--stopf:#ff5147;--line:#2e2e32;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{background:#000}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--fg);font-family:-apple-system,system-ui,sans-serif;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #time{font-size:min(19vw,104px);font-weight:200;font-variant-numeric:tabular-nums;text-align:center;padding:16vh 0 9vh;white-space:nowrap}
